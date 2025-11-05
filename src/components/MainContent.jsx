@@ -5,6 +5,8 @@ import {
   Crown, Star, Cpu, Battery, Camera, Monitor, ChevronDown, ChevronUp,
   Smartphone, Zap
 } from 'lucide-react'
+// import { NotificationContainer } from './Notification'
+import { NotificationCardContainer } from './Notification'
 
 const formatPrice = (price) => {
   return new Intl.NumberFormat('id-ID', {
@@ -13,13 +15,13 @@ const formatPrice = (price) => {
     minimumFractionDigits: 0
   }).format(price)
 }
-const PhoneCard = ({ phone, index, onAddToCart }) => {
+
+const PhoneCard = ({ phone, index, onAddToCart, showNotification }) => {
   const [isLiked, setIsLiked] = useState(false)
   const [showInfoModal, setShowInfoModal] = useState(false)
   const [comments, setComments] = useState([])
   const [newComment, setNewComment] = useState('')
   const [showCommentSection, setShowCommentSection] = useState(false)
-
 
   const handleAddComment = (e) => {
     e.preventDefault()
@@ -42,7 +44,34 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
       }
       setComments(prev => [comment, ...prev])
       setNewComment('')
+      showNotification('Komentar berhasil ditambahkan!', 'success')
     }
+  }
+
+  const handleLike = () => {
+    setIsLiked(!isLiked)
+    showNotification(
+      isLiked ? 'Disimpan dari favorit' : 'Ditambahkan ke favorit',
+      isLiked ? 'info' : 'success'
+    )
+  }
+
+  const handleAddToCart = () => {
+    onAddToCart(phone)
+    showNotification(`${phone.name} ditambahkan ke keranjang!`, 'success')
+  }
+
+  const handleShowInfoModal = () => {
+    setShowInfoModal(true)
+    showNotification('Membuka detail produk', 'info')
+  }
+
+  const handleShowCommentSection = () => {
+    setShowCommentSection(!showCommentSection)
+    showNotification(
+      showCommentSection ? 'Menutup komentar' : 'Membuka komentar',
+      'info'
+    )
   }
 
   const getLatestComment = () => {
@@ -128,7 +157,7 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
           <motion.button
             whileHover={{ scale: 1.2 }}
             whileTap={{ scale: 0.9 }}
-            onClick={() => setIsLiked(!isLiked)}
+            onClick={handleLike}
             className={`absolute top-3 left-3 p-2 rounded-full backdrop-blur-md ${isLiked
               ? 'bg-red-500/20 text-red-400 border border-red-400/50'
               : 'bg-white/10 text-white border border-white/20'
@@ -186,7 +215,7 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               className="mb-4 p-3 bg-white/5 rounded-lg border border-white/10 cursor-pointer hover:border-amber-400/30 transition-all duration-300"
-              onClick={() => setShowCommentSection(true)}
+              onClick={handleShowCommentSection}
             >
               <div className="flex items-start space-x-2">
                 <MessageCircle className="w-4 h-4 text-amber-400 mt-1 flex-shrink-0" />
@@ -223,7 +252,7 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
                   <motion.button
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.9 }}
-                    onClick={() => setShowCommentSection(false)}
+                    onClick={handleShowCommentSection}
                     className="text-gray-400 hover:text-amber-400 transition-colors"
                   >
                     <X className="w-4 h-4" />
@@ -290,7 +319,7 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              onClick={() => setShowInfoModal(true)}
+              onClick={handleShowInfoModal}
               className="p-2 text-amber-400 hover:bg-amber-400/10 rounded-xl transition-all duration-300"
               title="View Details"
             >
@@ -300,7 +329,7 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              onClick={() => setShowCommentSection(!showCommentSection)}
+              onClick={handleShowCommentSection}
               className="p-2 text-blue-400 hover:bg-blue-400/10 rounded-xl transition-all duration-300 relative"
               title={showCommentSection ? "Tutup Komentar" : "Buka Komentar"}
             >
@@ -313,7 +342,7 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              onClick={onAddToCart}
+              onClick={handleAddToCart}
               className="p-2 text-green-400 hover:bg-green-400/10 rounded-xl transition-all duration-300"
               title="Add to Cart"
             >
@@ -516,7 +545,7 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    onClick={onAddToCart}
+                    onClick={handleAddToCart}
                     className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-3 sm:py-4 px-4 sm:px-6 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 shadow-lg shadow-amber-500/25"
                   >
                     Tambah ke Keranjang
@@ -539,18 +568,58 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
   )
 }
 
-const MainContent = ({ 
-  phones, 
-  onAddToCart, 
-  currentPage, 
-  totalPages, 
-  onNextPage, 
-  onPrevPage, 
-  onPageClick, 
-  totalPhones 
+const MainContent = ({
+  phones,
+  onAddToCart,
+  currentPage,
+  totalPages,
+  onNextPage,
+  onPrevPage,
+  onPageClick,
+  totalPhones
 }) => {
+  const [notifications, setNotifications] = useState([])
+
+  const showNotification = (message, type = 'success') => {
+    const id = Date.now()
+    const notification = { id, message, type }
+    setNotifications(prev => [...prev, notification])
+
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+      removeNotification(id)
+    }, 3000)
+  }
+
+  const removeNotification = (id) => {
+    setNotifications(prev => prev.filter(notification => notification.id !== id))
+  }
+
+  const handleAddToCart = (phone) => {
+    onAddToCart(phone)
+  }
+
+  const handlePageChange = (page) => {
+    onPageClick(page)
+    showNotification(`Pindah ke halaman ${page}`, 'info')
+  }
+
+  const handleNextPage = () => {
+    onNextPage()
+    showNotification(`Pindah ke halaman ${currentPage + 1}`, 'info')
+  }
+
+  const handlePrevPage = () => {
+    onPrevPage()
+    showNotification(`Pindah ke halaman ${currentPage - 1}`, 'info')
+  }
+
   return (
     <main className="container mx-auto px-3 sm:px-4 py-6 sm:py-8">
+      <NotificationCardContainer
+        notifications={notifications}
+        removeNotification={removeNotification}
+      />
       <motion.div
         className="text-center mb-8 sm:mb-12"
         initial={{ opacity: 0, y: 30 }}
@@ -644,8 +713,7 @@ const MainContent = ({
               {/* Gambar 3 - Google Pixel */}
               <div className="flex-shrink-0 w-80 sm:w-96 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl border border-cyan-500/30 overflow-hidden">
                 <img
-                  src="data:image/jpeg;base64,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"
-                  alt="Google Pixel 8"
+                  src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJCMyQnduKuSr2uoTQPWvdrl5tT5GVJGOhVw&s" alt="Google Pixel 8"
                   className="w-full h-48 object-cover"
                 />
                 <div className="p-4 text-center">
@@ -716,7 +784,8 @@ const MainContent = ({
             key={phone.id}
             phone={phone}
             index={index}
-            onAddToCart={onAddToCart}
+            onAddToCart={handleAddToCart}
+            showNotification={showNotification}
           />
         ))}
       </motion.div>
@@ -733,13 +802,12 @@ const MainContent = ({
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={onPrevPage}
+            onClick={handlePrevPage}
             disabled={currentPage === 1}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              currentPage === 1
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${currentPage === 1
                 ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
                 : 'bg-amber-500 text-white hover:bg-amber-600'
-            }`}
+              }`}
           >
             Previous
           </motion.button>
@@ -750,12 +818,11 @@ const MainContent = ({
               key={page}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              onClick={() => onPageClick(page)}
-              className={`w-10 h-10 rounded-full font-semibold transition-all ${
-                currentPage === page
+              onClick={() => handlePageChange(page)}
+              className={`w-10 h-10 rounded-full font-semibold transition-all ${currentPage === page
                   ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg'
                   : 'bg-white/10 text-gray-300 hover:bg-white/20'
-              }`}
+                }`}
             >
               {page}
             </motion.button>
@@ -765,13 +832,12 @@ const MainContent = ({
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={onNextPage}
+            onClick={handleNextPage}
             disabled={currentPage === totalPages}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              currentPage === totalPages
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${currentPage === totalPages
                 ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
                 : 'bg-amber-500 text-white hover:bg-amber-600'
-            }`}
+              }`}
           >
             Next
           </motion.button>

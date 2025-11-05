@@ -41,7 +41,7 @@ const Header = ({ cartCount }) => {
                                 className="text-2xl font-bold bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-500 bg-clip-text text-transparent"
                                 whileHover={{ scale: 1.02 }}
                             >
-                                TechElite
+                                RegarPhone
                             </motion.h1>
                             <p className="text-xs text-gray-400 group-hover:text-amber-400 transition-colors">Premium Gadgets</p>
                         </div>

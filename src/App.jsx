@@ -8,10 +8,9 @@ import Loading from './components/Loading'
 function App() {
   const [cartCount, setCartCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
-  // const [showAllPhones, setShowAllPhones] = useState(false)
 
   const [currentPage, setCurrentPage] = useState(1)
-  const phonesPerPage = 3  // 8 HP per halaman
+  const phonesPerPage = 4
 
   const phones = [
     { 
@@ -437,7 +436,7 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-800 to-black">
       <Header cartCount={cartCount} />
       <MainContent 
-        phones={currentPhones}  // ← PAKAI currentPhones, BUKAN displayedPhones
+        phones={currentPhones}
         onAddToCart={handleAddToCart}
         currentPage={currentPage}
         totalPages={totalPages}
@@ -449,20 +448,6 @@ function App() {
       <Footer />
     </div>
   )
-
-  // return (
-  //   <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-800 to-black">
-  //     <Header cartCount={cartCount} />
-  //     <MainContent 
-  //       phones={displayedPhones} 
-  //       onAddToCart={handleAddToCart}
-  //       showAllPhones={showAllPhones}
-  //       onShowMore={() => setShowAllPhones(!showAllPhones)}
-  //       totalPhones={phones.length}
-  //     />
-  //     <Footer />
-  //   </div>
-  // )
 }
 
 export default App

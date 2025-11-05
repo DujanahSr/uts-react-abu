@@ -40,7 +40,7 @@ const Footer = () => {
                                 className="text-2xl font-bold bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-500 bg-clip-text text-transparent"
                                 whileHover={{ scale: 1.02 }}
                             >
-                                PhoneStore
+                                RegarStore
                             </motion.span>
                         </div>
                         {/* ... */}
@@ -117,7 +117,7 @@ const Footer = () => {
                                 className="flex items-center space-x-3 text-gray-400 hover:text-cyan-400 transition-colors group"
                             >
                                 <Mail className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
-                                <span className="text-sm">support@techelite.com</span>
+                                <span className="text-sm">support@regarstore.com</span>
                             </motion.div>
                             <motion.div
                                 initial={{ opacity: 0 }}
@@ -135,7 +135,7 @@ const Footer = () => {
                                 className="flex items-center space-x-3 text-gray-400 hover:text-cyan-400 transition-colors group"
                             >
                                 <MapPin className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
-                                <span className="text-sm">123 Tech Street, Digital City</span>
+                                <span className="text-sm">123 Bandung Street, Digital City</span>
                             </motion.div>
                         </div>
 
@@ -171,7 +171,7 @@ const Footer = () => {
                 >
                     <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
                         <p className="text-gray-400 text-sm">
-                            &copy; 2025 TechElite. All rights reserved. | UTS React - Premium Tech Store
+                            &copy; 2025 RegarStore. All rights reserved. | UTS React - Premium Regar Store
                         </p>
                         <div className="flex space-x-6 text-sm text-gray-400">
                             <motion.a
