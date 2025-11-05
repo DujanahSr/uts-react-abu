@@ -8,7 +8,10 @@ import Loading from './components/Loading'
 function App() {
   const [cartCount, setCartCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
-  const [showAllPhones, setShowAllPhones] = useState(false)
+  // const [showAllPhones, setShowAllPhones] = useState(false)
+
+  const [currentPage, setCurrentPage] = useState(1)
+  const phonesPerPage = 3  // 8 HP per halaman
 
   const phones = [
     { 
@@ -391,6 +394,31 @@ function App() {
     },
   ]
 
+  // Hitung total halaman
+  const totalPages = Math.ceil(phones.length / phonesPerPage)
+  // Ambil data untuk halaman saat ini
+  const indexOfLastPhone = currentPage * phonesPerPage
+  const indexOfFirstPhone = indexOfLastPhone - phonesPerPage
+  const currentPhones = phones.slice(indexOfFirstPhone, indexOfLastPhone)
+
+  // Handler
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage(prev => prev + 1)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+  const handlePrevPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage(prev => prev - 1)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  const handlePageClick = (page) => {
+    setCurrentPage(page)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoading(false)
@@ -402,25 +430,39 @@ function App() {
     setCartCount(prev => prev + 1)
   }
 
-  const displayedPhones = showAllPhones ? phones : phones.slice(0, 8)
-
   if (isLoading) {
     return <Loading />
   }
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-800 to-black">
       <Header cartCount={cartCount} />
       <MainContent 
-        phones={displayedPhones} 
+        phones={currentPhones}  // ← PAKAI currentPhones, BUKAN displayedPhones
         onAddToCart={handleAddToCart}
-        showAllPhones={showAllPhones}
-        onShowMore={() => setShowAllPhones(!showAllPhones)}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onNextPage={handleNextPage}
+        onPrevPage={handlePrevPage}
+        onPageClick={handlePageClick}
         totalPhones={phones.length}
       />
       <Footer />
     </div>
   )
+
+  // return (
+  //   <div className="min-h-screen bg-gradient-to-br from-gray-900 via-slate-800 to-black">
+  //     <Header cartCount={cartCount} />
+  //     <MainContent 
+  //       phones={displayedPhones} 
+  //       onAddToCart={handleAddToCart}
+  //       showAllPhones={showAllPhones}
+  //       onShowMore={() => setShowAllPhones(!showAllPhones)}
+  //       totalPhones={phones.length}
+  //     />
+  //     <Footer />
+  //   </div>
+  // )
 }
 
 export default App

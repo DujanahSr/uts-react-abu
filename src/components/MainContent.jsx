@@ -539,7 +539,16 @@ const PhoneCard = ({ phone, index, onAddToCart }) => {
   )
 }
 
-const MainContent = ({ phones, onAddToCart, showAllPhones, onShowMore, totalPhones }) => {
+const MainContent = ({ 
+  phones, 
+  onAddToCart, 
+  currentPage, 
+  totalPages, 
+  onNextPage, 
+  onPrevPage, 
+  onPageClick, 
+  totalPhones 
+}) => {
   return (
     <main className="container mx-auto px-3 sm:px-4 py-6 sm:py-8">
       <motion.div
@@ -712,38 +721,72 @@ const MainContent = ({ phones, onAddToCart, showAllPhones, onShowMore, totalPhon
         ))}
       </motion.div>
 
-      {/* Show More/Less Button */}
-      {totalPhones > 8 && (
+      {/* PAGINATION */}
+      {totalPages > 1 && (
         <motion.div
-          className="text-center"
+          className="flex justify-center items-center space-x-2 mt-8"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.3 }}
         >
+          {/* Previous */}
           <motion.button
-            onClick={onShowMore}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white px-6 sm:px-8 py-2 sm:py-3 rounded-xl font-semibold text-base sm:text-lg transition-all duration-300 shadow-lg shadow-amber-500/25 flex items-center space-x-2 mx-auto"
+            onClick={onPrevPage}
+            disabled={currentPage === 1}
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${
+              currentPage === 1
+                ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                : 'bg-amber-500 text-white hover:bg-amber-600'
+            }`}
           >
-            <span>{showAllPhones ? 'Tampilkan Lebih Sedikit' : 'Lihat Semua Produk'}</span>
-            <motion.div
-              animate={{ rotate: showAllPhones ? 180 : 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              {showAllPhones ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-            </motion.div>
+            Previous
           </motion.button>
-          <motion.p
-            className="text-gray-400 mt-2 text-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
+
+          {/* Page Numbers */}
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+            <motion.button
+              key={page}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => onPageClick(page)}
+              className={`w-10 h-10 rounded-full font-semibold transition-all ${
+                currentPage === page
+                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg'
+                  : 'bg-white/10 text-gray-300 hover:bg-white/20'
+              }`}
+            >
+              {page}
+            </motion.button>
+          ))}
+
+          {/* Next */}
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={onNextPage}
+            disabled={currentPage === totalPages}
+            className={`px-4 py-2 rounded-lg font-medium transition-all ${
+              currentPage === totalPages
+                ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                : 'bg-amber-500 text-white hover:bg-amber-600'
+            }`}
           >
-            {showAllPhones ? `Menampilkan semua ${totalPhones} produk` : `Menampilkan 8 dari ${totalPhones} produk`}
-          </motion.p>
+            Next
+          </motion.button>
         </motion.div>
       )}
+
+      {/* Info */}
+      <motion.p
+        className="text-center text-gray-400 mt-4 text-sm"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.5 }}
+      >
+        Menampilkan {phones.length} dari {totalPhones} produk • Halaman {currentPage} dari {totalPages}
+      </motion.p>
     </main>
   )
 }
